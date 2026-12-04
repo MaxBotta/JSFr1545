@@ -16,11 +16,14 @@ player.rotationLock = true;
 player.width = 20;
 player.height = 34;
 player.scale = 2;
-player.anis.offset = [0, -16];
-player.addAni("./assets/Samurai/Sprites/RUN.png", 16);
-player.addAni("./assets/Samurai/Sprites/IDLE.png", 10);
+player.anis.offset = [0, -18];
+player.addAni("./assets/Knight/Sprites/JUMPSTART.png", 3);
+player.addAni("./assets/Knight/Sprites/JUMPTRANSITION.png", 3);
+player.addAni("./assets/Knight/Sprites/JUMPFALL.png", 3);
+player.addAni("./assets/Knight/Sprites/RUN.png", 8);
+player.addAni("./assets/Knight/Sprites/IDLE.png", 14);
 
-const ground = new Sprite();
+const ground = new Sprite(); 
 ground.y = gameHeight / 2;
 ground.x = 0;
 ground.width = gameWidth;
@@ -39,11 +42,12 @@ q5.update = function () {
   background("skyblue");
   text("click to jump!", 0, -50);
 
-
   // Spielersteuerung ///////////////
-  if (kb.pressing("up")) player.vel.y = -8;
 
-  if (kb.pressing("left")) {
+  // Springen
+  if (kb.presses("up")) {
+    player.vel.y = -8;
+  } else if (kb.pressing("left")) {
     // Spielergeschwindigkeit setzen (negativ nach links)
     player.vel.x = -8;
     // Animation ändern
@@ -54,8 +58,14 @@ q5.update = function () {
     player.vel.x = 8;
     player.changeAni("RUN");
     playerDirection = 1;
-  } else {
+  }
+  // Spieler springt oder steht
+  else if (player.vel.y > -1 && player.vel.y < 1) {
     player.changeAni("IDLE");
+  } else if (player.vel.y < -1) {
+    player.changeAni("JUMPSTART");
+  } else if (player.vel.y > 1) {
+    player.changeAni("JUMPFALL");
   }
   //////////////////////////////////////
 
