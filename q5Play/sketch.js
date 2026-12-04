@@ -1,16 +1,30 @@
-const gameWidth = 800;
-const gameHeight = 600;
+const PIXEL_SCALE = 1.2;
+const gameWidth = 1000 / PIXEL_SCALE;
+const gameHeight = 800 / PIXEL_SCALE;
 
 await Canvas(gameWidth, gameHeight);
-world.gravity.y = 14;
 
-let ball = new Sprite();
-ball.y = -200;
-ball.diameter = 50;
-ball.img = "🤪";
-ball.bounciness = 0;
-ball.friction = 10;
-ball.debug = true;
+world.gravity.y = 20;
+displayMode(NORMAL, PIXELATED, PIXEL_SCALE);
+
+let player = new Sprite();
+player.y = -200;
+player.bounciness = 0.2;
+player.friction = 10;
+player.debug = true;
+player.rotationLock = true;
+player.width = 20;
+player.height = 34;
+player.scale = 2;
+player.anis.offset = [0, -16];
+player.addAni("./assets/Samurai/Sprites/RUN.png", 16);
+player.addAni("./assets/Samurai/Sprites/IDLE.png", 10);
+
+const ground = new Sprite();
+ground.y = gameHeight / 2;
+ground.x = 0;
+ground.width = gameWidth;
+ground.physics = STATIC;
 
 // Liste von Plattformen ist am Anfang leer
 let platforms = new Group();
@@ -18,13 +32,36 @@ let platforms = new Group();
 let millisMeasured = 0;
 let platformSpawnTime = 1000; // 2 Sekunden
 
+// Spielerorientierung
+let playerDirection = 1;
+
 q5.update = function () {
   background("skyblue");
   text("click to jump!", 0, -50);
 
-  if (kb.pressing("up")) ball.vel.y = -10;
-  if (kb.pressing("left")) ball.vel.x = -4;
-  if (kb.pressing("right")) ball.vel.x = 4;
+
+  // Spielersteuerung ///////////////
+  if (kb.pressing("up")) player.vel.y = -8;
+
+  if (kb.pressing("left")) {
+    // Spielergeschwindigkeit setzen (negativ nach links)
+    player.vel.x = -8;
+    // Animation ändern
+    player.changeAni("RUN");
+    // Spielerorientierung setzen
+    playerDirection = -1;
+  } else if (kb.pressing("right")) {
+    player.vel.x = 8;
+    player.changeAni("RUN");
+    playerDirection = 1;
+  } else {
+    player.changeAni("IDLE");
+  }
+  //////////////////////////////////////
+
+  // Setze Spielerrichtung
+  player.ani.scale.x = playerDirection;
+
   // if (contro.leftStick.x < 0) ball.vel.x = -4;
   // if (contro.leftStick.x > 0) ball.vel.x = 4;
 
@@ -35,16 +72,16 @@ q5.update = function () {
     // Setze zuletzt gemessene Zeit auf aktuelle Zeit
     millisMeasured = millis();
 
-    // Erstelle neue Plattform in der platforms Gruppe
-    const platformWidth = random(60, 400);
+    // // Erstelle neue Plattform in der platforms Gruppe
+    // const platformWidth = random(60, 400);
 
-    let newPlatform = new platforms.Sprite();
-    newPlatform.x = gameWidth / 2 + platformWidth / 2;
-    newPlatform.y = random(-gameHeight / 2, gameHeight / 2);
-    newPlatform.width = platformWidth;
-    newPlatform.heigh = 40;
-    newPlatform.physics = KIN;
-    newPlatform.friction = 10;
-    newPlatform.vel.x = random(-6, -20);
+    // let newPlatform = new platforms.Sprite();
+    // newPlatform.x = gameWidth / 2 + platformWidth / 2;
+    // newPlatform.y = random(-gameHeight / 2, gameHeight / 2);
+    // newPlatform.width = platformWidth;
+    // newPlatform.heigh = 40;
+    // newPlatform.physics = KIN;
+    // newPlatform.friction = 10;
+    // newPlatform.vel.x = random(-6, -20);
   }
 };
