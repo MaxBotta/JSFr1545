@@ -29,6 +29,41 @@ player.addAni("./assets/Knight/Sprites/IDLE.png", 14);
 // Custom atributes
 player.orientation = 1;
 player.isAttacking = false;
+player.attack = function (enemy) {
+  console.log(player.distanceTo(enemy));
+  if (player.distanceTo(enemy) < 80) {
+    console.log("enemy");
+    enemy.vel.x = 8;
+    enemy.vel.y = -4;
+    //.die();
+  }
+};
+
+let kobold = new Sprite();
+kobold.debug = true;
+kobold.rotationLock = true;
+kobold.width = 30;
+kobold.height = 60;
+kobold.anis.offset = [14, -10];
+kobold.addAni("./assets/Kobold/Sprites/without_outline/ATTACK1.png", 5);
+kobold.addAni("./assets/Kobold/Sprites/without_outline/RUN.png", 8);
+kobold.addAni("./assets/Kobold/Sprites/without_outline/IDLE.png", 6);
+
+//Custom properties
+kobold.moveAround = async function () {
+  await kobold.changeAni("RUN");
+
+  while (true) {
+    kobold.scale.x = 1;
+    kobold.vel.x = 2;
+    await delay(2000);
+    kobold.scale.x = -1;
+    kobold.vel.x = -2;
+    await delay(2000);
+  }
+};
+
+//kobold.moveAround();
 
 const ground = new Sprite();
 ground.y = gameHeight / 2;
@@ -42,6 +77,7 @@ let platforms = new Group();
 let millisMeasured = 0;
 let platformSpawnTime = 1000; // 2 Sekunden
 
+// Hier startet das Spiel und wird 60 mal pro Sekunde geupdated (fps)
 q5.update = function () {
   background("skyblue");
   text("click to jump!", 0, -50);
@@ -51,6 +87,7 @@ q5.update = function () {
   // Kampfsteuerung
   if (kb.presses("1")) {
     player.playAnis("ATTACK1", "IDLE");
+    player.attack(kobold);
   } else if (kb.presses("2")) {
     player.playAnis("ATTACK2", "IDLE");
   } else if (kb.presses("3")) {
