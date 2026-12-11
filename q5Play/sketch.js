@@ -21,9 +21,16 @@ player.addAni("./assets/Knight/Sprites/JUMPSTART.png", 3);
 player.addAni("./assets/Knight/Sprites/JUMPTRANSITION.png", 3);
 player.addAni("./assets/Knight/Sprites/JUMPFALL.png", 3);
 player.addAni("./assets/Knight/Sprites/RUN.png", 8);
+player.addAni("./assets/Knight/Sprites/ATTACK1.png", 8);
+player.addAni("./assets/Knight/Sprites/ATTACK2.png", 9);
+player.addAni("./assets/Knight/Sprites/ATTACK3.png", 11);
 player.addAni("./assets/Knight/Sprites/IDLE.png", 14);
 
-const ground = new Sprite(); 
+// Custom atributes
+player.orientation = 1;
+player.isAttacking = false;
+
+const ground = new Sprite();
 ground.y = gameHeight / 2;
 ground.x = 0;
 ground.width = gameWidth;
@@ -35,42 +42,63 @@ let platforms = new Group();
 let millisMeasured = 0;
 let platformSpawnTime = 1000; // 2 Sekunden
 
-// Spielerorientierung
-let playerDirection = 1;
-
 q5.update = function () {
   background("skyblue");
   text("click to jump!", 0, -50);
 
   // Spielersteuerung ///////////////
 
-  // Springen
-  if (kb.presses("up")) {
-    player.vel.y = -8;
-  } else if (kb.pressing("left")) {
-    // Spielergeschwindigkeit setzen (negativ nach links)
-    player.vel.x = -8;
-    // Animation ändern
-    player.changeAni("RUN");
-    // Spielerorientierung setzen
-    playerDirection = -1;
-  } else if (kb.pressing("right")) {
-    player.vel.x = 8;
-    player.changeAni("RUN");
-    playerDirection = 1;
+  // Kampfsteuerung
+  if (kb.presses("1")) {
+    player.playAnis("ATTACK1", "IDLE");
+  } else if (kb.presses("2")) {
+    player.playAnis("ATTACK2", "IDLE");
+  } else if (kb.presses("3")) {
+    player.playAnis("ATTACK3", "IDLE");
   }
-  // Spieler springt oder steht
-  else if (player.vel.y > -1 && player.vel.y < 1) {
-    player.changeAni("IDLE");
-  } else if (player.vel.y < -1) {
-    player.changeAni("JUMPSTART");
-  } else if (player.vel.y > 1) {
-    player.changeAni("JUMPFALL");
+
+  // Setze ob spieler gerade attackiert oder nicht
+  if (
+    player.ani.name === "ATTACK1" ||
+    player.ani.name === "ATTACK2" ||
+    player.ani.name === "ATTACK3"
+  ) {
+    player.isAttacking = true;
+  } else {
+    player.isAttacking = false;
   }
+
+  // Spiele Animationn nur, wenn Spieler nicht attackiert
+  if (player.isAttacking === false) {
+    // Springen
+    if (kb.presses("up")) {
+      player.vel.y = -8;
+    } else if (kb.pressing("left")) {
+      // Spielergeschwindigkeit setzen (negativ nach links)
+      player.vel.x = -8;
+      // Animation ändern
+      player.changeAni("RUN");
+      // Spielerorientierung setzen
+      player.orientation = -1;
+    } else if (kb.pressing("right")) {
+      player.vel.x = 8;
+      player.changeAni("RUN");
+      player.orientation = 1;
+    }
+    // Spieler springt oder steht
+    else if (player.vel.y > -1 && player.vel.y < 1) {
+      player.changeAni("IDLE");
+    } else if (player.vel.y < -1) {
+      player.changeAni("JUMPSTART");
+    } else if (player.vel.y > 1) {
+      player.changeAni("JUMPFALL");
+    }
+  }
+
   //////////////////////////////////////
 
-  // Setze Spielerrichtung
-  player.ani.scale.x = playerDirection;
+  // Setze Spielerorientierung (Bild wird bei links gespiegelt)
+  player.ani.scale.x = player.orientation;
 
   // if (contro.leftStick.x < 0) ball.vel.x = -4;
   // if (contro.leftStick.x > 0) ball.vel.x = 4;
